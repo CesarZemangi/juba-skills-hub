@@ -1,6 +1,6 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { PrismaClient, RoleCode, CurrencyCode } from "../src/generated/prisma";
+import { PrismaClient, RoleCode, CurrencyCode } from "@prisma/client";
 
 const prisma = new PrismaClient();
 

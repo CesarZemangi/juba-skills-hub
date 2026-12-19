@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "../config/prisma";
 import { requireAuth } from "../middleware/auth";
 import { recordAudit } from "../services/auditService";
+import { env } from "../config/env";
 
 export const authRouter = Router();
 
@@ -57,7 +58,7 @@ authRouter.post("/logout", requireAuth, async (req, res) => {
   const actorId = req.session.user?.id;
   await recordAudit({ actorId, action: "LOGOUT", entity: "User", entityId: actorId });
   req.session.destroy(() => {
-    res.clearCookie("juba_skills_sid");
+    res.clearCookie(env.SESSION_COOKIE_NAME);
     res.json({ message: "Logged out" });
   });
 });

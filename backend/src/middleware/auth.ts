@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { RoleCode } from "../generated/prisma";
+import { RoleCode } from "@prisma/client";
 
 export interface SessionUser {
   id: string;

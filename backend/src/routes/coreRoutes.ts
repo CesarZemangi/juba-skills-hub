@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { AttendanceStatus, CourseStatus, EnrollmentStatus, Gender } from "../generated/prisma";
+import { AttendanceStatus, CourseStatus, EnrollmentStatus, Gender } from "@prisma/client";
 import { prisma } from "../config/prisma";
 import { requireAuth, requireRoles } from "../middleware/auth";
 import { recordAudit } from "../services/auditService";
@@ -267,6 +267,87 @@ coreRouter.get("/certificates/verify/:certificateNo", async (req, res, next) => 
     });
     if (!cert) return res.status(404).json({ valid: false, error: "Certificate not found" });
     return res.json({ valid: cert.isValid, certificate: cert });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Users - User Management
+coreRouter.get("/users", requireAuth, requireRoles("SUPER_ADMIN", "ADMINISTRATOR"), async (_req, res, next) => {
+  try {
+    const items = await prisma.user.findMany({
+      include: { role: true, student: true, instructor: true },
+      orderBy: { createdAt: "desc" },
+    });
+    res.json({
+      items: items.map((u) => ({
+        id: u.id,
+        email: u.email,
+        fullName: u.fullName,
+        phone: u.phone,
+        role: u.role.code,
+        roleName: u.role.name,
+        isActive: u.isActive,
+        studentId: u.student?.id ?? null,
+        instructorId: u.instructor?.id ?? null,
+        createdAt: u.createdAt,
+      })),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Notifications
+coreRouter.get("/notifications", requireAuth, async (req, res, next) => {
+  try {
+    const sessionUser = (req.session as any).user;
+    const items = await prisma.notification.findMany({
+      where: { userId: sessionUser.id },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    });
+    res.json({
+      items,
+      unreadCount: items.filter((n) => !n.isRead).length,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Audit logs - Recent system activities
+coreRouter.get("/audit-logs", requireAuth, requireRoles("SUPER_ADMIN", "ADMINISTRATOR"), async (_req, res, next) => {
+  try {
+    const items = await prisma.auditLog.findMany({
+      include: { actor: { select: { fullName: true, email: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    });
+    res.json({
+      items: items.map((a) => ({
+        id: a.id,
+        action: a.action,
+        entity: a.entity,
+        entityId: a.entityId,
+        actor: a.actor?.fullName ?? "System",
+        actorEmail: a.actor?.email,
+        createdAt: a.createdAt,
+      })),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Academic Years - Programmes
+coreRouter.get("/academic-years", requireAuth, async (_req, res, next) => {
+  try {
+    const items = await prisma.academicYear.findMany({
+      include: { terms: true },
+      orderBy: { name: "desc" },
+    });
+    res.json({ items });
   } catch (err) {
     next(err);
   }

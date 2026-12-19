@@ -13,7 +13,10 @@
     "typecheck": "npm --workspace backend run typecheck && npm --workspace frontend run typecheck",
     "db:generate": "npm --workspace backend run db:generate",
     "db:migrate": "npm --workspace backend run db:migrate",
-    "db:seed": "npm --workspace backend run db:seed"
+    "db:seed": "npm --workspace backend run db:seed",
+    "prisma:generate": "npm --workspace backend run db:generate",
+    "prisma:migrate": "npm --workspace backend run db:migrate",
+    "prisma:seed": "npm --workspace backend run db:seed"
   },
   "devDependencies": {
     "concurrently": "^9.0.1"
